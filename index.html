@@ -473,8 +473,9 @@ async function doLogin(){
   const p=document.getElementById('l-pass').value;
   document.getElementById('login-err').style.display='none';
   try{
-    const rows=await get('dispatchers',`?username=eq.${encodeURIComponent(u)}&active=eq.true`);
-    if(!rows.length||rows[0].password_hash!==p){document.getElementById('login-err').style.display='block';return;}
+    // Sign-in is checked inside the database (dispatcher_login). Passwords are stored scrambled and never reach this page.
+    const rows=await post('rpc/dispatcher_login',{p_username:u,p_password:p});
+    if(!rows.length){document.getElementById('login-err').style.display='block';return;}
     user=rows[0];
     document.getElementById('login-screen').style.display='none';
     document.getElementById('app').style.display='block';
@@ -1125,7 +1126,7 @@ async function saveDispatcher(){
   const role=document.getElementById('nd-role').value;
   if(!name||!username||!pass){toast('All fields required.','err');return;}
   try{
-    await post('dispatchers',{full_name:name,username,password_hash:pass,role,active:true});
+    await post('rpc/dispatcher_add',{p_full_name:name,p_username:username,p_password:pass,p_role:role});
     toast('Account added!','ok');
     ['nd-name','nd-user','nd-pass'].forEach(id=>document.getElementById(id).value='');
     renderAdminDispatchers();
